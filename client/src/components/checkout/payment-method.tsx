@@ -40,11 +40,7 @@ export default function PaymentMethod({ onProcessingChange, cartItems, total }: 
       });
 
       if (error) {
-        if (error.type === "card_error" || error.type === "validation_error") {
-          throw new Error(error.message);
-        }
-        // For other errors (like crypto redirects), let them handle themselves
-        return;
+        throw new Error(error.message);
       }
 
       // If payment succeeded without redirect, create order
@@ -110,8 +106,11 @@ export default function PaymentMethod({ onProcessingChange, cartItems, total }: 
         <div className="space-y-4">
           <PaymentElement 
             options={{
-              layout: "accordion",
-              paymentMethodOrder: ['card', 'crypto'],
+              layout: "tabs",
+              paymentMethodOrder: ['card'],
+              fields: {
+                billingDetails: 'auto'
+              }
             }}
           />
         </div>

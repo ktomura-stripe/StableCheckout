@@ -97,10 +97,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const paymentIntent = await stripe.paymentIntents.create({
         amount: Math.round(parseFloat(amount) * 100), // Convert to cents
         currency,
-        automatic_payment_methods: {
-          enabled: true,
-          allow_redirects: 'never', // Disable redirect-based methods like crypto for iframe compatibility
-        },
+        payment_method_types: ['card'], // Only allow card payments to prevent redirects
         metadata: {
           integration_check: 'accept_a_payment',
         },
