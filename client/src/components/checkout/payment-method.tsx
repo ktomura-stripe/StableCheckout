@@ -69,7 +69,7 @@ export default function PaymentMethod({ onProcessingChange, cartItems, total }: 
       }
 
       // For card payments, proceed normally
-      const { error } = await stripe.confirmPayment({
+      const { error, paymentIntent } = await stripe.confirmPayment({
         elements,
         confirmParams: {
           return_url: `${window.location.origin}/confirmation`,
@@ -87,13 +87,19 @@ export default function PaymentMethod({ onProcessingChange, cartItems, total }: 
         description: "Creating your order...",
       });
 
-      // Determine the actual payment method used
+      // Determine the actual payment method used from the confirmed PaymentIntent
       let actualPaymentMethod = "Card";
-      if (paymentMethod.paymentMethod?.type === 'crypto') {
-        actualPaymentMethod = "USDC";
-      } else if (paymentMethod.paymentMethod?.card?.brand) {
-        const brand = paymentMethod.paymentMethod.card.brand;
-        actualPaymentMethod = brand.charAt(0).toUpperCase() + brand.slice(1) + " Card";
+      if (paymentIntent?.payment_method) {
+        // Get the payment method from the confirmed payment intent
+        const confirmedPaymentMethod = await stripe.retrievePaymentMethod(paymentIntent.payment_method as string);
+        if (confirmedPaymentMethod.paymentMethod?.type === 'crypto') {
+          actualPaymentMethod = "USDC";
+        } else if (confirmedPaymentMethod.paymentMethod?.card?.brand) {
+          const brand = confirmedPaymentMethod.paymentMethod.card.brand;
+          actualPaymentMethod = brand.charAt(0).toUpperCase() + brand.slice(1) + " Card";
+        } else if (confirmedPaymentMethod.paymentMethod?.type === 'card') {
+          actualPaymentMethod = "Card";
+        }
       }
 
       const orderData = {

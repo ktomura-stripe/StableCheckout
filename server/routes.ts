@@ -98,6 +98,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
         amount: Math.round(parseFloat(amount) * 100), // Convert to cents
         currency,
         payment_method_types: ['card', 'crypto'], // Support both payment methods
+        payment_method_options: {
+          crypto: {
+            crypto_payments: {
+              supported_assets: ['usdc'],
+              supported_networks: ['ethereum', 'polygon', 'solana'],
+            },
+          },
+        },
         metadata: {
           integration_check: 'accept_a_payment',
         },
