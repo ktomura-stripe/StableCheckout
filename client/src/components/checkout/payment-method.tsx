@@ -94,6 +94,8 @@ export default function PaymentMethod({ onProcessingChange, cartItems, total }: 
         const confirmedPaymentMethod = await stripe.retrievePaymentMethod(paymentIntent.payment_method as string);
         if (confirmedPaymentMethod.paymentMethod?.type === 'crypto') {
           actualPaymentMethod = "USDC";
+        } else if (confirmedPaymentMethod.paymentMethod?.type === 'amazon_pay') {
+          actualPaymentMethod = "Amazon Pay";
         } else if (confirmedPaymentMethod.paymentMethod?.card?.brand) {
           const brand = confirmedPaymentMethod.paymentMethod.card.brand;
           actualPaymentMethod = brand.charAt(0).toUpperCase() + brand.slice(1) + " Card";
@@ -148,12 +150,18 @@ export default function PaymentMethod({ onProcessingChange, cartItems, total }: 
           </Badge>
         </div>
         <p className="text-sm text-indigo-800">
-          Pay with your credit card or stablecoin wallet (USDC). Select your preferred payment method below.
+          Pay with your credit card, Amazon Pay, or stablecoin wallet (USDC). Select your preferred payment method below.
         </p>
         <div className="flex items-center space-x-4 mt-2">
           <div className="flex items-center space-x-1">
             <CreditCard className="h-4 w-4 text-indigo-600" />
             <span className="text-sm text-indigo-700">Credit Cards</span>
+          </div>
+          <div className="flex items-center space-x-1">
+            <div className="w-4 h-4 bg-orange-500 rounded-full flex items-center justify-center">
+              <span className="text-white text-xs font-bold">A</span>
+            </div>
+            <span className="text-sm text-indigo-700">Amazon Pay</span>
           </div>
           <div className="flex items-center space-x-1">
             <div className="w-4 h-4 bg-blue-500 rounded-full flex items-center justify-center">
@@ -171,7 +179,7 @@ export default function PaymentMethod({ onProcessingChange, cartItems, total }: 
           <PaymentElement 
             options={{
               layout: "accordion",
-              paymentMethodOrder: ['card', 'crypto'],
+              paymentMethodOrder: ['card', 'amazon_pay', 'crypto'],
               fields: {
                 billingDetails: 'auto'
               }

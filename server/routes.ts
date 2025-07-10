@@ -97,7 +97,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const paymentIntent = await stripe.paymentIntents.create({
         amount: Math.round(parseFloat(amount) * 100), // Convert to cents
         currency,
-        payment_method_types: ['card', 'crypto'], // Support both payment methods
+        payment_method_types: ['card', 'crypto', 'amazon_pay'], // Support card, crypto, and Amazon Pay
         payment_method_options: {
           crypto: {
             crypto_payments: {
