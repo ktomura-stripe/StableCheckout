@@ -45,19 +45,26 @@ export default function PaymentMethod({ onProcessingChange, cartItems, total }: 
         },
       });
 
-      // If crypto payment is selected, redirect to dedicated crypto flow
+      // Handle crypto payments with proper redirect support
       if (paymentMethod.paymentMethod?.type === 'crypto') {
         toast({
-          title: "Redirecting to Crypto Payment",
-          description: "Taking you to secure crypto checkout...",
+          title: "Processing Crypto Payment",
+          description: "Redirecting to secure wallet connection...",
         });
 
-        // Store current session and cart data for crypto flow
-        const sessionId = localStorage.getItem("cart-session-id");
+        // For crypto payments, use confirmPayment with redirect
+        const { error } = await stripe.confirmPayment({
+          elements,
+          confirmParams: {
+            return_url: `${window.location.origin}/confirmation`,
+          },
+        });
+
+        if (error) {
+          throw new Error(error.message);
+        }
         
-        // Redirect to crypto checkout with current cart state
-        const cryptoUrl = `/crypto-checkout?session=${sessionId}&amount=${total}&return_url=${encodeURIComponent(window.location.origin + '/confirmation')}`;
-        window.location.href = cryptoUrl;
+        // This will redirect to crypto.link.com, so we won't reach here
         return;
       }
 
@@ -126,7 +133,7 @@ export default function PaymentMethod({ onProcessingChange, cartItems, total }: 
           </Badge>
         </div>
         <p className="text-sm text-indigo-800">
-          Pay with your credit card or stablecoin wallet (USDC, USDT, PYUSD). Crypto payments will redirect to a secure dedicated checkout.
+          Pay with your credit card or stablecoin wallet (USDC, USDT, PYUSD). Select your preferred payment method below.
         </p>
         <div className="flex items-center space-x-4 mt-2">
           <div className="flex items-center space-x-1">

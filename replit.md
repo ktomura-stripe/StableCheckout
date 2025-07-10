@@ -7,9 +7,11 @@ This is a full-stack e-commerce application built with React (frontend) and Expr
 ## Recent Changes (January 2025)
 
 - ✓ Built complete Amazon-style checkout demo with Stripe Payment Element integration
+- ✓ **Unified single checkout experience** with both card and crypto payment options
 - ✓ **Integrated real Stripe crypto payments** supporting USDC, USDT, and PYUSD stablecoins
 - ✓ Enabled multi-network crypto support (Ethereum, Solana, Polygon) through Stripe
-- ✓ Replaced custom stablecoin UI with native Stripe Payment Element crypto integration
+- ✓ Resolved iframe navigation restrictions for crypto payments with proper redirect handling
+- ✓ Removed duplicate checkout flows - single unified checkout for all payment methods
 - ✓ Added sample electronics product catalog with featured products
 - ✓ Created persistent shopping cart functionality using session IDs for guest users
 - ✓ Designed Amazon-themed UI with authentic styling and colors

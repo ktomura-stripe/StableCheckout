@@ -110,27 +110,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Stripe payment intent with full crypto support (for dedicated crypto checkout)
-  app.post("/api/create-crypto-payment-intent", async (req, res) => {
-    try {
-      const { amount, currency = "usd" } = req.body;
-      
-      const paymentIntent = await stripe.paymentIntents.create({
-        amount: Math.round(parseFloat(amount) * 100), // Convert to cents
-        currency,
-        payment_method_types: ['card', 'crypto'], // Enable both card and crypto payments
-        metadata: {
-          integration_check: 'accept_a_payment',
-          checkout_type: 'crypto',
-        },
-      });
-      
-      res.json({ clientSecret: paymentIntent.client_secret });
-    } catch (error: any) {
-      console.error('Stripe crypto payment intent error:', error);
-      res.status(500).json({ message: "Error creating crypto payment intent: " + error.message });
-    }
-  });
+
 
   // Orders
   app.post("/api/orders", async (req, res) => {

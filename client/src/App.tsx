@@ -8,7 +8,7 @@ import Header from "@/components/layout/header";
 import Home from "@/pages/home";
 import Cart from "@/pages/cart";
 import Checkout from "@/pages/checkout";
-import CryptoCheckout from "@/pages/crypto-checkout";
+
 import Confirmation from "@/pages/confirmation";
 import NotFound from "@/pages/not-found";
 
@@ -18,7 +18,7 @@ function Router() {
       <Route path="/" component={Home} />
       <Route path="/cart" component={Cart} />
       <Route path="/checkout" component={Checkout} />
-      <Route path="/crypto-checkout" component={CryptoCheckout} />
+
       <Route path="/confirmation/:orderId?" component={Confirmation} />
       <Route component={NotFound} />
     </Switch>
