@@ -4,6 +4,16 @@
 
 This is a full-stack e-commerce application built with React (frontend) and Express.js (backend). The application features a modern Amazon-like interface with support for product browsing, cart management, and payment processing via Stripe. It includes both traditional card payments and stablecoin payment options.
 
+## Recent Changes (January 2025)
+
+- ✓ Built complete Amazon-style checkout demo with Stripe Payment Element integration
+- ✓ Implemented stablecoin wallet payment option with 0% fees messaging
+- ✓ Added sample electronics product catalog with featured products
+- ✓ Created persistent shopping cart functionality using session IDs for guest users
+- ✓ Designed Amazon-themed UI with authentic styling and colors
+- ✓ Fixed TypeScript compatibility issues and React import errors
+- ✓ Configured Stripe API with latest version (2025-06-30.basil)
+
 ## User Preferences
 
 Preferred communication style: Simple, everyday language.
