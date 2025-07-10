@@ -61,9 +61,16 @@ export default function PaymentMethod({ onProcessingChange, cartItems, total }: 
 
         // Use setTimeout to ensure the toast shows before redirect
         setTimeout(() => {
-          // Force full page navigation to break out of any iframe context
-          window.top ? (window.top.location = window.location.origin + '/confirmation') : 
-                      (window.location.href = window.location.origin + '/confirmation');
+          // Use form submission with target="_top" to break out of iframe
+          const form = document.createElement('form');
+          form.method = 'GET';
+          form.action = '/confirmation';
+          form.target = '_top';
+          form.style.display = 'none';
+          
+          document.body.appendChild(form);
+          form.submit();
+          document.body.removeChild(form);
         }, 1000);
         
         return;
