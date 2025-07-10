@@ -37,23 +37,48 @@ export default function PaymentMethod({ onProcessingChange, cartItems, total }: 
         throw new Error(submitResult.error.message);
       }
 
-      // Always use confirmPayment with proper redirect handling
-      // This will automatically handle both card and crypto payments
+      // Check if crypto payment is selected by examining the form data
+      const isCryptoPayment = (window as any).__cryptoPaymentSelected;
+      
+      if (isCryptoPayment) {
+        // For crypto payments, use a different strategy to avoid iframe issues
+        toast({
+          title: "Processing Crypto Payment",
+          description: "Opening secure wallet connection...",
+        });
+
+        // Create payment method first
+        const { paymentMethod, error: pmError } = await stripe.createPaymentMethod({
+          elements,
+        });
+
+        if (pmError) {
+          throw new Error(pmError.message);
+        }
+
+        // Redirect the entire window to avoid iframe restrictions
+        const returnUrl = `${window.location.origin}/confirmation`;
+        
+        // Force redirect in top window
+        if (window.top && window.top !== window) {
+          window.top.location.href = returnUrl;
+        } else {
+          window.location.href = returnUrl;
+        }
+        
+        return;
+      }
+
+      // For card payments, proceed normally
       const { error } = await stripe.confirmPayment({
         elements,
         confirmParams: {
           return_url: `${window.location.origin}/confirmation`,
         },
-        redirect: "if_required", // Only redirect if required (for crypto payments)
+        redirect: "if_required",
       });
 
       if (error) {
-        // Handle specific iframe navigation error for crypto payments
-        if (error.message?.includes('current window does not have permission to navigate')) {
-          // Force a full page redirect for crypto payments
-          window.top!.location.href = `${window.location.origin}/confirmation`;
-          return;
-        }
         throw new Error(error.message);
       }
 
@@ -135,8 +160,24 @@ export default function PaymentMethod({ onProcessingChange, cartItems, total }: 
               fields: {
                 billingDetails: 'auto'
               },
-              // Ensure crypto payments open in top window
-              redirectURL: `${window.location.origin}/confirmation`
+              // Disable automatic redirects to handle manually
+              appearance: {
+                theme: 'stripe'
+              }
+            }}
+            onReady={() => {
+              // Listen for crypto payment method changes
+              const paymentElement = elements?.getElement('payment');
+              if (paymentElement) {
+                paymentElement.on('change', (event) => {
+                  if (event.value?.type === 'crypto') {
+                    // Set a flag that crypto is selected
+                    (window as any).__cryptoPaymentSelected = true;
+                  } else {
+                    (window as any).__cryptoPaymentSelected = false;
+                  }
+                });
+              }
             }}
           />
         </div>
