@@ -50,7 +50,7 @@ export default function PaymentMethodCrypto({ onProcessingChange, cartItems, tot
           subtotal: (total / 1.0825).toFixed(2),
           tax: (total * 0.0825).toFixed(2),
           shipping: "0.00",
-          paymentMethod: "crypto",
+          paymentMethod: "USDC",
           paymentIntentId: paymentIntent.id,
           shippingAddress: "John Smith\n123 Tech Street\nSan Francisco, CA 94105\nUnited States",
           billingAddress: "John Smith\n123 Tech Street\nSan Francisco, CA 94105\nUnited States",

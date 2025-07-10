@@ -40,12 +40,23 @@ export default function Confirmation() {
       if (cartItems.length > 0) {
         const total = cartItems.reduce((sum: number, item: any) => sum + (parseFloat(item.product.price) * item.quantity), 0) * 1.0825;
         
+        // Determine payment method based on URL parameters
+        // If redirected from crypto payment, it would typically have specific parameters
+        const urlParams = new URLSearchParams(window.location.search);
+        const source = urlParams.get('source');
+        let paymentMethod = "Card"; // Default to Card
+        
+        // If source indicates crypto or if redirect_status suggests crypto payment
+        if (source === 'crypto' || window.location.href.includes('crypto')) {
+          paymentMethod = "USDC";
+        }
+        
         const orderData = {
           total: total.toFixed(2),
           subtotal: (total / 1.0825).toFixed(2),
           tax: (total * 0.0825).toFixed(2),
           shipping: "0.00",
-          paymentMethod: "stripe",
+          paymentMethod: paymentMethod,
           paymentIntentId,
           shippingAddress: "John Smith\n123 Tech Street\nSan Francisco, CA 94105\nUnited States",
           billingAddress: "John Smith\n123 Tech Street\nSan Francisco, CA 94105\nUnited States",

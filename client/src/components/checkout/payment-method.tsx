@@ -87,12 +87,21 @@ export default function PaymentMethod({ onProcessingChange, cartItems, total }: 
         description: "Creating your order...",
       });
 
+      // Determine the actual payment method used
+      let actualPaymentMethod = "Card";
+      if (paymentMethod.paymentMethod?.type === 'crypto') {
+        actualPaymentMethod = "USDC";
+      } else if (paymentMethod.paymentMethod?.card?.brand) {
+        const brand = paymentMethod.paymentMethod.card.brand;
+        actualPaymentMethod = brand.charAt(0).toUpperCase() + brand.slice(1) + " Card";
+      }
+
       const orderData = {
         total: total.toFixed(2),
         subtotal: (total / 1.0825).toFixed(2),
         tax: (total * 0.0825).toFixed(2),
         shipping: "0.00",
-        paymentMethod: "stripe",
+        paymentMethod: actualPaymentMethod,
         shippingAddress: "John Smith\n123 Tech Street\nSan Francisco, CA 94105\nUnited States",
         billingAddress: "John Smith\n123 Tech Street\nSan Francisco, CA 94105\nUnited States",
         sessionId: localStorage.getItem("cart-session-id"),
