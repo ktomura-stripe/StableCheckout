@@ -31,14 +31,49 @@ export default function PaymentMethod({ onProcessingChange, cartItems, total }: 
     onProcessingChange(true);
 
     try {
-      // Check if crypto payment method is selected
-      const paymentElement = elements.getElement('payment');
-      if (!paymentElement) {
-        throw new Error('Payment element not found');
+      // First, submit the form to get payment method info
+      const submitResult = await elements.submit();
+      if (submitResult.error) {
+        throw new Error(submitResult.error.message);
       }
 
-      // For crypto payments, we need to handle the redirect differently
-      // First, try to confirm the payment
+      // Check if user selected crypto payment method
+      const paymentMethod = await stripe.createPaymentMethod({
+        elements,
+      });
+
+      // If crypto payment is selected, we need special handling
+      if (paymentMethod.paymentMethod?.type === 'crypto') {
+        toast({
+          title: "Redirecting to Crypto Payment",
+          description: "Opening secure crypto payment in new window...",
+        });
+
+        // For crypto payments, we need to open in a new window due to iframe restrictions
+        const cryptoPaymentUrl = `/crypto-checkout?session=${localStorage.getItem("cart-session-id")}&amount=${total}`;
+        
+        // Open crypto payment in new window
+        const cryptoWindow = window.open(
+          cryptoPaymentUrl, 
+          '_blank', 
+          'width=600,height=800,scrollbars=yes,resizable=yes'
+        );
+
+        // Optionally monitor when the window closes
+        const checkClosed = setInterval(() => {
+          if (cryptoWindow?.closed) {
+            clearInterval(checkClosed);
+            toast({
+              title: "Crypto Payment Window Closed",
+              description: "Please check if your payment was completed.",
+            });
+          }
+        }, 1000);
+
+        return;
+      }
+
+      // For card payments, proceed normally
       const { error } = await stripe.confirmPayment({
         elements,
         confirmParams: {
@@ -47,26 +82,11 @@ export default function PaymentMethod({ onProcessingChange, cartItems, total }: 
         redirect: "if_required",
       });
 
-      // If there's an error due to redirect restrictions, open in new window
-      if (error && error.message && error.message.includes('href')) {
-        // Open crypto payment in new window
-        const returnUrl = encodeURIComponent(`${window.location.origin}/confirmation`);
-        const cryptoUrl = `${window.location.origin}/crypto-payment?return_url=${returnUrl}&amount=${total}&session=${localStorage.getItem("cart-session-id")}`;
-        
-        toast({
-          title: "Opening Crypto Payment",
-          description: "Opening secure crypto payment window...",
-        });
-
-        window.open(cryptoUrl, '_blank', 'width=600,height=700,scrollbars=yes');
-        return;
-      }
-
       if (error) {
         throw new Error(error.message);
       }
 
-      // Payment succeeded without redirect - create order
+      // Payment succeeded - create order
       toast({
         title: "Payment Successful",
         description: "Creating your order...",

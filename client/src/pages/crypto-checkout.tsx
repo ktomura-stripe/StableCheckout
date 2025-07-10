@@ -24,28 +24,32 @@ export default function CryptoCheckout() {
   const [clientSecret, setClientSecret] = useState("");
   const [isProcessing, setIsProcessing] = useState(false);
 
+  // Get URL parameters
+  const urlParams = new URLSearchParams(window.location.search);
+  const sessionParam = urlParams.get('session');
+  const amountParam = urlParams.get('amount');
+
   const subtotal = getCartTotal();
   const tax = subtotal * 0.0825;
-  const total = subtotal + tax;
+  const total = amountParam ? parseFloat(amountParam) : subtotal + tax;
 
   useEffect(() => {
-    if (cartItems.length > 0) {
-      // Create PaymentIntent with crypto support
-      apiRequest("POST", "/api/create-crypto-payment-intent", { 
-        amount: total.toFixed(2),
-        currency: "usd"
+    // Create PaymentIntent with crypto support
+    apiRequest("POST", "/api/create-crypto-payment-intent", { 
+      amount: total.toFixed(2),
+      currency: "usd"
+    })
+      .then((res) => res.json())
+      .then((data) => {
+        setClientSecret(data.clientSecret);
       })
-        .then((res) => res.json())
-        .then((data) => {
-          setClientSecret(data.clientSecret);
-        })
-        .catch((error) => {
-          console.error('Error creating payment intent:', error);
-        });
-    }
-  }, [total, cartItems.length]);
+      .catch((error) => {
+        console.error('Error creating payment intent:', error);
+      });
+  }, [total]);
 
-  if (cartItems.length === 0) {
+  // Show loading if we're still loading cart data and no amount parameter
+  if (cartItems.length === 0 && !amountParam) {
     return (
       <>
         <Header />
