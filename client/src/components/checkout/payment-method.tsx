@@ -31,57 +31,33 @@ export default function PaymentMethod({ onProcessingChange, cartItems, total }: 
     onProcessingChange(true);
 
     try {
-      // First, submit the form to get payment method info
+      // Submit the form to validate elements
       const submitResult = await elements.submit();
       if (submitResult.error) {
         throw new Error(submitResult.error.message);
       }
 
-      // Check if user selected crypto payment method
-      const paymentMethod = await stripe.createPaymentMethod({
-        elements,
-        params: {
-          type: 'card', // This will be overridden by the selected payment method
-        },
-      });
-
-      // Handle crypto payments with proper redirect support
-      if (paymentMethod.paymentMethod?.type === 'crypto') {
-        toast({
-          title: "Processing Crypto Payment",
-          description: "Redirecting to secure wallet connection...",
-        });
-
-        // For crypto payments, use confirmPayment with redirect
-        const { error } = await stripe.confirmPayment({
-          elements,
-          confirmParams: {
-            return_url: `${window.location.origin}/confirmation`,
-          },
-        });
-
-        if (error) {
-          throw new Error(error.message);
-        }
-        
-        // This will redirect to crypto.link.com, so we won't reach here
-        return;
-      }
-
-      // For card payments, proceed normally
+      // Always use confirmPayment with proper redirect handling
+      // This will automatically handle both card and crypto payments
       const { error } = await stripe.confirmPayment({
         elements,
         confirmParams: {
           return_url: `${window.location.origin}/confirmation`,
         },
-        redirect: "if_required",
+        redirect: "if_required", // Only redirect if required (for crypto payments)
       });
 
       if (error) {
+        // Handle specific iframe navigation error for crypto payments
+        if (error.message?.includes('current window does not have permission to navigate')) {
+          // Force a full page redirect for crypto payments
+          window.top!.location.href = `${window.location.origin}/confirmation`;
+          return;
+        }
         throw new Error(error.message);
       }
 
-      // Payment succeeded - create order
+      // Payment succeeded without redirect - create order for card payments
       toast({
         title: "Payment Successful",
         description: "Creating your order...",
@@ -158,7 +134,9 @@ export default function PaymentMethod({ onProcessingChange, cartItems, total }: 
               paymentMethodOrder: ['card', 'crypto'],
               fields: {
                 billingDetails: 'auto'
-              }
+              },
+              // Ensure crypto payments open in top window
+              redirectURL: `${window.location.origin}/confirmation`
             }}
           />
         </div>
