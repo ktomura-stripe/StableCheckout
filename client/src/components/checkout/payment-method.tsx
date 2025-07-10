@@ -133,7 +133,7 @@ export default function PaymentMethod({ onProcessingChange, cartItems, total }: 
           </Badge>
         </div>
         <p className="text-sm text-indigo-800">
-          Pay with your credit card or stablecoin wallet (USDC, USDT, PYUSD). Select your preferred payment method below.
+          Pay with your credit card or stablecoin wallet (USDC). Select your preferred payment method below.
         </p>
         <div className="flex items-center space-x-4 mt-2">
           <div className="flex items-center space-x-1">
@@ -146,18 +146,7 @@ export default function PaymentMethod({ onProcessingChange, cartItems, total }: 
             </div>
             <span className="text-sm text-indigo-700">USDC</span>
           </div>
-          <div className="flex items-center space-x-1">
-            <div className="w-4 h-4 bg-green-500 rounded-full flex items-center justify-center">
-              <span className="text-white text-xs font-bold">T</span>
-            </div>
-            <span className="text-sm text-indigo-700">USDT</span>
-          </div>
-          <div className="flex items-center space-x-1">
-            <div className="w-4 h-4 bg-yellow-500 rounded-full flex items-center justify-center">
-              <span className="text-white text-xs font-bold">P</span>
-            </div>
-            <span className="text-sm text-indigo-700">PYUSD</span>
-          </div>
+
         </div>
       </div>
       
