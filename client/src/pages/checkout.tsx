@@ -72,7 +72,8 @@ export default function Checkout() {
   const options = {
     clientSecret,
     appearance,
-    // Ensure redirects happen in same window
+    // Enable manual payment method creation for crypto payments
+    paymentMethodCreation: 'manual',
     loader: 'auto',
   };
 

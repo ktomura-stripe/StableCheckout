@@ -40,20 +40,20 @@ export default function PaymentMethod({ onProcessingChange, cartItems, total }: 
       // For all payments, use confirmPayment with redirect handling
       // This approach ensures crypto payments redirect properly
 
-      // Different handling for crypto vs card payments
-      const isCryptoPayment = (window as any).__cryptoPaymentSelected;
+      // With manual payment method creation, we need to create and confirm separately
+      const { paymentMethod, error: pmError } = await stripe.createPaymentMethod({
+        elements,
+      });
+
+      if (pmError) {
+        throw new Error(pmError.message);
+      }
+
+      // Check if this is a crypto payment method
+      const isCryptoPayment = paymentMethod?.type === 'crypto' || (window as any).__cryptoPaymentSelected;
       
       if (isCryptoPayment) {
-        // For crypto payments, create payment method and redirect manually to avoid iframe issues
-        const { paymentMethod, error: pmError } = await stripe.createPaymentMethod({
-          elements,
-        });
-
-        if (pmError) {
-          throw new Error(pmError.message);
-        }
-
-        // Simulate payment success and redirect (in real app, you'd confirm with backend)
+        // For crypto payments, redirect manually to avoid iframe issues
         toast({
           title: "Crypto Payment Initiated",
           description: "Redirecting to complete payment...",
@@ -69,7 +69,7 @@ export default function PaymentMethod({ onProcessingChange, cartItems, total }: 
         return;
       }
 
-      // For card payments, use normal flow
+      // For card payments, confirm the payment intent
       const { error } = await stripe.confirmPayment({
         elements,
         confirmParams: {
