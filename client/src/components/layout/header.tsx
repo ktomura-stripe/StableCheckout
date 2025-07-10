@@ -20,7 +20,7 @@ export default function Header() {
             {/* Logo */}
             <Link href="/">
               <div className="flex items-center cursor-pointer group">
-                <span className="text-white text-2xl font-bold tracking-tight">amazon</span>
+                <span className="text-white text-2xl font-bold tracking-tight">marketplace</span>
               </div>
             </Link>
 
