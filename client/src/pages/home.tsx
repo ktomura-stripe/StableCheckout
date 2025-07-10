@@ -29,53 +29,59 @@ export default function Home() {
   }
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-      {/* Hero Section */}
-      <div className="bg-gradient-to-r from-amazon-blue to-amazon-light-blue rounded-lg p-8 mb-8 text-white">
-        <h1 className="text-4xl font-bold mb-4">Welcome to our Store</h1>
-        <p className="text-xl opacity-90">Discover amazing products with seamless checkout experience</p>
-        <div className="flex items-center mt-4 space-x-6">
-          <div className="flex items-center space-x-2">
-            <div className="w-8 h-8 bg-blue-500 rounded-full flex items-center justify-center">
-              <span className="text-white text-sm font-bold">U</span>
+    <div className="bg-amazon-gray min-h-screen">
+      {/* Amazon-style Hero Banner */}
+      <div className="bg-gradient-to-r from-amazon-blue to-amazon-light-blue">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+          <div className="text-white">
+            <h1 className="text-4xl font-bold mb-4">Shop the latest deals</h1>
+            <p className="text-xl opacity-90 mb-6">Great deals on electronics, accessories, and more</p>
+            <div className="flex items-center space-x-8">
+              <div className="text-sm">
+                <div className="font-semibold">FREE Delivery</div>
+                <div className="opacity-80">on orders over $25</div>
+              </div>
+              <div className="text-sm">
+                <div className="font-semibold">Easy Returns</div>
+                <div className="opacity-80">30-day return policy</div>
+              </div>
+              <div className="text-sm">
+                <div className="font-semibold">Secure Payments</div>
+                <div className="opacity-80">Multiple payment options</div>
+              </div>
             </div>
-            <span className="text-lg opacity-90">USDC</span>
           </div>
-          <div className="flex items-center space-x-2">
-            <div className="w-8 h-8 bg-green-500 rounded-full flex items-center justify-center">
-              <span className="text-white text-sm font-bold">T</span>
-            </div>
-            <span className="text-lg opacity-90">USDT</span>
-          </div>
-          <div className="flex items-center space-x-2">
-            <div className="w-8 h-8 bg-yellow-500 rounded-full flex items-center justify-center">
-              <span className="text-white text-sm font-bold">P</span>
-            </div>
-            <span className="text-lg opacity-90">PYUSD</span>
-          </div>
-          <span className="text-lg opacity-80">• Powered by Stripe</span>
         </div>
       </div>
 
-      {/* Featured Products */}
-      {featuredProducts && featuredProducts.length > 0 && (
-        <div className="mb-12">
-          <h2 className="text-2xl font-bold text-gray-900 mb-6">Featured Products</h2>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-            {featuredProducts.map((product) => (
+      {/* Main Content */}
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        {/* Featured Products */}
+        {featuredProducts && featuredProducts.length > 0 && (
+          <div className="mb-12">
+            <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
+              <h2 className="text-2xl font-bold text-gray-900 mb-6 border-b border-gray-200 pb-4">
+                Today's Deals & Featured Products
+              </h2>
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+                {featuredProducts.map((product) => (
+                  <ProductCard key={product.id} product={product} />
+                ))}
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* All Products */}
+        <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
+          <h2 className="text-2xl font-bold text-gray-900 mb-6 border-b border-gray-200 pb-4">
+            All Products
+          </h2>
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+            {products?.map((product) => (
               <ProductCard key={product.id} product={product} />
             ))}
           </div>
-        </div>
-      )}
-
-      {/* All Products */}
-      <div>
-        <h2 className="text-2xl font-bold text-gray-900 mb-6">All Products</h2>
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-          {products?.map((product) => (
-            <ProductCard key={product.id} product={product} />
-          ))}
         </div>
       </div>
     </div>
