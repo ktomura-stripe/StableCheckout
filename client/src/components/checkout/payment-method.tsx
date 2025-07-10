@@ -37,7 +37,6 @@ export default function PaymentMethod({ onProcessingChange, cartItems, total }: 
         confirmParams: {
           return_url: `${window.location.origin}/confirmation`,
         },
-        redirect: "if_required",
       });
 
       if (error) {
@@ -89,37 +88,20 @@ export default function PaymentMethod({ onProcessingChange, cartItems, total }: 
     <div className="bg-white border border-gray-200 rounded-lg p-6">
       <h2 className="text-xl font-semibold text-gray-900 mb-4">2. Payment method</h2>
       
-      {/* Crypto Support Notice */}
-      <div className="mb-6 p-4 bg-gradient-to-r from-blue-50 to-indigo-50 border border-blue-200 rounded-lg">
+      {/* Payment Methods Available */}
+      <div className="mb-6 p-4 bg-gradient-to-r from-green-50 to-blue-50 border border-green-200 rounded-lg">
         <div className="flex items-center mb-2">
-          <Wallet className="text-indigo-600 mr-2 h-5 w-5" />
-          <span className="font-medium text-indigo-900">Crypto Payments Now Available!</span>
-          <Badge className="ml-2 bg-green-100 text-green-800 hover:bg-green-100">
-            1.5% Fee
+          <CreditCard className="text-green-600 mr-2 h-5 w-5" />
+          <span className="font-medium text-green-900">Secure Card Payments</span>
+          <Badge className="ml-2 bg-blue-100 text-blue-800 hover:bg-blue-100">
+            SSL Secured
           </Badge>
         </div>
-        <p className="text-sm text-indigo-800">
-          Pay with USDC, USDT, or PYUSD directly from your wallet. Supported on Ethereum, Solana, and Polygon networks.
+        <p className="text-sm text-green-800">
+          Fast and secure payments with your credit or debit card. All major cards accepted.
         </p>
-        <div className="flex items-center space-x-4 mt-2">
-          <div className="flex items-center space-x-1">
-            <div className="w-6 h-6 bg-blue-500 rounded-full flex items-center justify-center">
-              <span className="text-white text-xs font-bold">U</span>
-            </div>
-            <span className="text-sm text-indigo-700">USDC</span>
-          </div>
-          <div className="flex items-center space-x-1">
-            <div className="w-6 h-6 bg-green-500 rounded-full flex items-center justify-center">
-              <span className="text-white text-xs font-bold">T</span>
-            </div>
-            <span className="text-sm text-indigo-700">USDT</span>
-          </div>
-          <div className="flex items-center space-x-1">
-            <div className="w-6 h-6 bg-yellow-500 rounded-full flex items-center justify-center">
-              <span className="text-white text-xs font-bold">P</span>
-            </div>
-            <span className="text-sm text-indigo-700">PYUSD</span>
-          </div>
+        <div className="text-xs text-green-600 mt-2">
+          ℹ️ Want to pay with crypto? Try our <a href="/crypto-checkout" className="text-blue-600 hover:text-blue-800 underline">dedicated crypto checkout</a> with USDC, USDT, and PYUSD support.
         </div>
       </div>
       
