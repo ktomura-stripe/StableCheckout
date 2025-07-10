@@ -32,7 +32,7 @@ export default function PaymentMethod({ onProcessingChange, cartItems, total }: 
 
     try {
       // Process payment with Stripe (handles both card and crypto automatically)
-      const { error } = await stripe.confirmPayment({
+      const { error, paymentIntent } = await stripe.confirmPayment({
         elements,
         confirmParams: {
           return_url: `${window.location.origin}/confirmation`,
@@ -41,31 +41,38 @@ export default function PaymentMethod({ onProcessingChange, cartItems, total }: 
       });
 
       if (error) {
-        throw new Error(error.message);
+        if (error.type === "card_error" || error.type === "validation_error") {
+          throw new Error(error.message);
+        }
+        // For other errors (like crypto redirects), let them handle themselves
+        return;
       }
 
-      // Create order after successful payment
-      const orderData = {
-        total: total.toFixed(2),
-        subtotal: (total / 1.0825).toFixed(2), // Remove tax to get subtotal
-        tax: (total * 0.0825).toFixed(2),
-        shipping: "0.00",
-        paymentMethod: "stripe", // Will be updated based on actual payment method used
-        shippingAddress: "John Smith\n123 Tech Street\nSan Francisco, CA 94105\nUnited States",
-        billingAddress: "John Smith\n123 Tech Street\nSan Francisco, CA 94105\nUnited States",
-        sessionId: localStorage.getItem("cart-session-id"),
-        items: cartItems.map(item => ({
-          productId: item.productId,
-          quantity: item.quantity,
-          price: item.product.price,
-        })),
-      };
+      // If payment succeeded without redirect, create order
+      if (paymentIntent && paymentIntent.status === "succeeded") {
+        const orderData = {
+          total: total.toFixed(2),
+          subtotal: (total / 1.0825).toFixed(2), // Remove tax to get subtotal
+          tax: (total * 0.0825).toFixed(2),
+          shipping: "0.00",
+          paymentMethod: "stripe",
+          paymentIntentId: paymentIntent.id,
+          shippingAddress: "John Smith\n123 Tech Street\nSan Francisco, CA 94105\nUnited States",
+          billingAddress: "John Smith\n123 Tech Street\nSan Francisco, CA 94105\nUnited States",
+          sessionId: localStorage.getItem("cart-session-id"),
+          items: cartItems.map(item => ({
+            productId: item.productId,
+            quantity: item.quantity,
+            price: item.product.price,
+          })),
+        };
 
-      const response = await apiRequest("POST", "/api/orders", orderData);
-      const order = await response.json();
+        const response = await apiRequest("POST", "/api/orders", orderData);
+        const order = await response.json();
 
-      // Redirect to confirmation page
-      setLocation(`/confirmation/${order.id}`);
+        // Redirect to confirmation page
+        setLocation(`/confirmation/${order.id}`);
+      }
       
     } catch (error: any) {
       toast({

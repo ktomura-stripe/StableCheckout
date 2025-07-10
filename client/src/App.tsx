@@ -17,7 +17,7 @@ function Router() {
       <Route path="/" component={Home} />
       <Route path="/cart" component={Cart} />
       <Route path="/checkout" component={Checkout} />
-      <Route path="/confirmation/:orderId" component={Confirmation} />
+      <Route path="/confirmation/:orderId?" component={Confirmation} />
       <Route component={NotFound} />
     </Switch>
   );

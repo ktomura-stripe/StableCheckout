@@ -1,15 +1,72 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { useParams, Link } from "wouter";
+import { useParams, Link, useLocation } from "wouter";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { CheckCircle, Package, Truck } from "lucide-react";
 import { Order, OrderItem, Product } from "@shared/schema";
+import { apiRequest } from "@/lib/queryClient";
 
 type OrderWithItems = Order & { items: (OrderItem & { product: Product })[] };
 
 export default function Confirmation() {
   const { orderId } = useParams<{ orderId: string }>();
+  const [location] = useLocation();
+  const [paymentStatus, setPaymentStatus] = useState<string | null>(null);
+
+  // Check for Stripe redirect parameters
+  useEffect(() => {
+    const urlParams = new URLSearchParams(window.location.search);
+    const paymentIntent = urlParams.get('payment_intent');
+    const paymentIntentClientSecret = urlParams.get('payment_intent_client_secret');
+    const redirectStatus = urlParams.get('redirect_status');
+
+    if (paymentIntent && redirectStatus) {
+      setPaymentStatus(redirectStatus);
+      // If we have a successful payment but no order ID, create the order
+      if (redirectStatus === 'succeeded' && !orderId) {
+        createOrderFromPayment(paymentIntent);
+      }
+    }
+  }, [orderId]);
+
+  const createOrderFromPayment = async (paymentIntentId: string) => {
+    try {
+      // Get cart items from localStorage
+      const sessionId = localStorage.getItem("cart-session-id");
+      const cartResponse = await apiRequest("GET", `/api/cart?sessionId=${sessionId}`);
+      const cartItems = await cartResponse.json();
+
+      if (cartItems.length > 0) {
+        const total = cartItems.reduce((sum: number, item: any) => sum + (parseFloat(item.product.price) * item.quantity), 0) * 1.0825;
+        
+        const orderData = {
+          total: total.toFixed(2),
+          subtotal: (total / 1.0825).toFixed(2),
+          tax: (total * 0.0825).toFixed(2),
+          shipping: "0.00",
+          paymentMethod: "stripe",
+          paymentIntentId,
+          shippingAddress: "John Smith\n123 Tech Street\nSan Francisco, CA 94105\nUnited States",
+          billingAddress: "John Smith\n123 Tech Street\nSan Francisco, CA 94105\nUnited States",
+          sessionId,
+          items: cartItems.map((item: any) => ({
+            productId: item.productId,
+            quantity: item.quantity,
+            price: item.product.price,
+          })),
+        };
+
+        const response = await apiRequest("POST", "/api/orders", orderData);
+        const order = await response.json();
+        
+        // Update URL to include order ID
+        window.history.replaceState({}, '', `/confirmation/${order.id}`);
+      }
+    } catch (error) {
+      console.error('Error creating order from payment:', error);
+    }
+  };
 
   const { data: order, isLoading } = useQuery<OrderWithItems>({
     queryKey: ["/api/orders", orderId],
@@ -18,8 +75,10 @@ export default function Confirmation() {
 
   useEffect(() => {
     // Clear any cart data from localStorage after successful order
-    localStorage.removeItem("cart-storage");
-  }, []);
+    if (orderId || paymentStatus === 'succeeded') {
+      localStorage.removeItem("cart-storage");
+    }
+  }, [orderId, paymentStatus]);
 
   if (isLoading) {
     return (
