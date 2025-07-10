@@ -69,6 +69,13 @@ export default function Checkout() {
     },
   };
 
+  const options = {
+    clientSecret,
+    appearance,
+    // Ensure redirects happen in same window
+    loader: 'auto',
+  };
+
   return (
     <div>
       {/* Header */}
@@ -112,11 +119,7 @@ export default function Checkout() {
       <div className="max-w-6xl mx-auto px-4 py-8">
         <Elements 
           stripe={stripePromise} 
-          options={{ 
-            clientSecret, 
-            appearance,
-            paymentMethodCreation: 'manual'
-          }}
+          options={options}
         >
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
             {/* Main Checkout Form */}
