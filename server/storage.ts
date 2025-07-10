@@ -145,7 +145,7 @@ export class MemStorage implements IStorage {
         name: "Desk Cable Organizer",
         description: "Silicone cable management clips to keep your desk tidy. Holds up to 7 cables of various sizes.",
         price: "6.99",
-        imageUrl: "https://images.unsplash.com/photo-1595246140825-83e2c2fb6b99?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=500&h=500",
+        imageUrl: "https://images.unsplash.com/photo-1607472586893-edb57bdc0e39?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=500&h=500",
         category: "Office",
         inventory: 120,
         featured: false,
