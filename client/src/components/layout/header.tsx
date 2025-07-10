@@ -21,7 +21,6 @@ export default function Header() {
             <Link href="/">
               <div className="flex items-center cursor-pointer group">
                 <span className="text-white text-2xl font-bold tracking-tight">amazon</span>
-                <span className="text-amazon-orange text-lg ml-1">.com</span>
               </div>
             </Link>
 
