@@ -44,11 +44,14 @@ export default function Confirmation() {
         // If redirected from crypto payment, it would typically have specific parameters
         const urlParams = new URLSearchParams(window.location.search);
         const source = urlParams.get('source');
+        const paymentMethodType = urlParams.get('payment_method_type');
         let paymentMethod = "Card"; // Default to Card
         
-        // If source indicates crypto or if redirect_status suggests crypto payment
-        if (source === 'crypto' || window.location.href.includes('crypto')) {
+        // Check for specific payment method types
+        if (source === 'crypto' || window.location.href.includes('crypto') || paymentMethodType === 'crypto') {
           paymentMethod = "USDC";
+        } else if (paymentMethodType === 'amazon_pay' || source === 'amazon_pay') {
+          paymentMethod = "Amazon Pay";
         }
         
         const orderData = {
