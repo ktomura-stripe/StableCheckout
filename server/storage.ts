@@ -64,6 +64,7 @@ export class MemStorage implements IStorage {
 
   private async initializeProducts() {
     const sampleProducts: InsertProduct[] = [
+      // Featured affordable items
       {
         name: "USB-C to USB-A Adapter",
         description: "High-speed USB-C to USB-A adapter for connecting legacy devices to modern laptops and tablets.",
@@ -82,6 +83,26 @@ export class MemStorage implements IStorage {
         inventory: 200,
         featured: true,
       },
+      // Featured premium items
+      {
+        name: "Wireless Noise-Canceling Headphones",
+        description: "Premium wireless headphones with active noise cancellation, 30-hour battery life, and superior sound quality.",
+        price: "299.99",
+        imageUrl: "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=500&h=500",
+        category: "Electronics",
+        inventory: 50,
+        featured: true,
+      },
+      {
+        name: "Mechanical Gaming Keyboard",
+        description: "RGB backlit mechanical keyboard with Cherry MX switches, perfect for gaming and professional typing.",
+        price: "159.99",
+        imageUrl: "https://images.unsplash.com/photo-1541140532154-b024d705b90a?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=500&h=500",
+        category: "Electronics",
+        inventory: 30,
+        featured: true,
+      },
+      // Additional affordable items
       {
         name: "Blue Light Blocking Glasses",
         description: "Stylish blue light blocking glasses to reduce eye strain from screens. Clear lenses with anti-glare coating.",
@@ -89,7 +110,7 @@ export class MemStorage implements IStorage {
         imageUrl: "https://images.unsplash.com/photo-1511499767150-a48a237f0083?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=500&h=500",
         category: "Health",
         inventory: 150,
-        featured: true,
+        featured: false,
       },
       {
         name: "Microfiber Cleaning Cloth",
@@ -100,6 +121,26 @@ export class MemStorage implements IStorage {
         inventory: 300,
         featured: false,
       },
+      // Additional premium items
+      {
+        name: "Ultrawide Gaming Monitor",
+        description: "34-inch curved ultrawide monitor with 144Hz refresh rate and HDR support for immersive gaming.",
+        price: "449.99",
+        imageUrl: "https://images.unsplash.com/photo-1527443224154-c4a3942d3acf?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=500&h=500",
+        category: "Electronics",
+        inventory: 20,
+        featured: false,
+      },
+      {
+        name: "Wireless Mouse",
+        description: "Ergonomic wireless mouse with precision tracking and long battery life.",
+        price: "79.99",
+        imageUrl: "https://images.unsplash.com/photo-1527864550417-7fd91fc51a46?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=500&h=500",
+        category: "Electronics",
+        inventory: 75,
+        featured: false,
+      },
+      // More affordable accessories
       {
         name: "Desk Cable Organizer",
         description: "Silicone cable management clips to keep your desk tidy. Holds up to 7 cables of various sizes.",
