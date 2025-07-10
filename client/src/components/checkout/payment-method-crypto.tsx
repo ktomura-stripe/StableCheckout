@@ -126,7 +126,7 @@ export default function PaymentMethodCrypto({ onProcessingChange, cartItems, tot
           </Badge>
         </div>
         
-        <div className="grid grid-cols-1 gap-4">
+        <div className="grid grid-cols-3 gap-4">
           <div className="flex items-center space-x-2">
             <div className="w-8 h-8 bg-blue-500 rounded-full flex items-center justify-center">
               <span className="text-white text-sm font-bold">U</span>
@@ -134,6 +134,26 @@ export default function PaymentMethodCrypto({ onProcessingChange, cartItems, tot
             <div>
               <div className="font-medium text-indigo-900">USDC</div>
               <div className="text-xs text-indigo-600">USD Coin</div>
+            </div>
+          </div>
+          
+          <div className="flex items-center space-x-2">
+            <div className="w-8 h-8 bg-green-500 rounded-full flex items-center justify-center">
+              <span className="text-white text-sm font-bold">T</span>
+            </div>
+            <div>
+              <div className="font-medium text-indigo-900">USDT</div>
+              <div className="text-xs text-indigo-600">Tether USD</div>
+            </div>
+          </div>
+          
+          <div className="flex items-center space-x-2">
+            <div className="w-8 h-8 bg-yellow-500 rounded-full flex items-center justify-center">
+              <span className="text-white text-sm font-bold">P</span>
+            </div>
+            <div>
+              <div className="font-medium text-indigo-900">PYUSD</div>
+              <div className="text-xs text-indigo-600">PayPal USD</div>
             </div>
           </div>
         </div>
