@@ -69,14 +69,6 @@ export default function Checkout() {
     },
   };
 
-  const options = {
-    clientSecret,
-    appearance,
-    // Enable manual payment method creation for crypto payments
-    paymentMethodCreation: 'manual',
-    loader: 'auto',
-  };
-
   return (
     <div>
       {/* Header */}
@@ -120,7 +112,11 @@ export default function Checkout() {
       <div className="max-w-6xl mx-auto px-4 py-8">
         <Elements 
           stripe={stripePromise} 
-          options={options}
+          options={{ 
+            clientSecret, 
+            appearance,
+            paymentMethodCreation: 'manual'
+          }}
         >
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
             {/* Main Checkout Form */}

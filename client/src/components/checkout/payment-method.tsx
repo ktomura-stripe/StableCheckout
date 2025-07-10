@@ -31,52 +31,44 @@ export default function PaymentMethod({ onProcessingChange, cartItems, total }: 
     onProcessingChange(true);
 
     try {
-      // Submit the form to validate elements
+      // First, submit the form to get payment method info
       const submitResult = await elements.submit();
       if (submitResult.error) {
         throw new Error(submitResult.error.message);
       }
 
-      // For all payments, use confirmPayment with redirect handling
-      // This approach ensures crypto payments redirect properly
-
-      // With manual payment method creation, we need to create and confirm separately
-      const { paymentMethod, error: pmError } = await stripe.createPaymentMethod({
+      // Check if user selected crypto payment method
+      const paymentMethod = await stripe.createPaymentMethod({
         elements,
+        params: {
+          type: 'card', // This will be overridden by the selected payment method
+        },
       });
 
-      if (pmError) {
-        throw new Error(pmError.message);
-      }
-
-      // Check if this is a crypto payment method
-      const isCryptoPayment = paymentMethod?.type === 'crypto' || (window as any).__cryptoPaymentSelected;
-      
-      if (isCryptoPayment) {
-        // For crypto payments, redirect manually to avoid iframe issues
+      // Handle crypto payments with proper redirect support
+      if (paymentMethod.paymentMethod?.type === 'crypto') {
         toast({
-          title: "Crypto Payment Initiated",
-          description: "Redirecting to complete payment...",
+          title: "Processing Crypto Payment",
+          description: "Redirecting to secure wallet connection...",
         });
 
-        // Use setTimeout to ensure the toast shows before redirect
-        setTimeout(() => {
-          // Use form submission with target="_top" to break out of iframe
-          const form = document.createElement('form');
-          form.method = 'GET';
-          form.action = '/confirmation';
-          form.target = '_top';
-          form.style.display = 'none';
-          
-          document.body.appendChild(form);
-          form.submit();
-          document.body.removeChild(form);
-        }, 1000);
+        // For crypto payments, use confirmPayment with redirect
+        const { error } = await stripe.confirmPayment({
+          elements,
+          confirmParams: {
+            return_url: `${window.location.origin}/confirmation`,
+          },
+        });
+
+        if (error) {
+          throw new Error(error.message);
+        }
         
+        // This will redirect to crypto.link.com, so we won't reach here
         return;
       }
 
-      // For card payments, confirm the payment intent
+      // For card payments, proceed normally
       const { error } = await stripe.confirmPayment({
         elements,
         confirmParams: {
@@ -89,7 +81,7 @@ export default function PaymentMethod({ onProcessingChange, cartItems, total }: 
         throw new Error(error.message);
       }
 
-      // Payment succeeded without redirect - create order for card payments
+      // Payment succeeded - create order
       toast({
         title: "Payment Successful",
         description: "Creating your order...",
@@ -141,7 +133,7 @@ export default function PaymentMethod({ onProcessingChange, cartItems, total }: 
           </Badge>
         </div>
         <p className="text-sm text-indigo-800">
-          Pay with your credit card or stablecoin wallet (USDC). Select your preferred payment method below.
+          Pay with your credit card or stablecoin wallet (USDC, USDT, PYUSD). Select your preferred payment method below.
         </p>
         <div className="flex items-center space-x-4 mt-2">
           <div className="flex items-center space-x-1">
@@ -153,6 +145,18 @@ export default function PaymentMethod({ onProcessingChange, cartItems, total }: 
               <span className="text-white text-xs font-bold">U</span>
             </div>
             <span className="text-sm text-indigo-700">USDC</span>
+          </div>
+          <div className="flex items-center space-x-1">
+            <div className="w-4 h-4 bg-green-500 rounded-full flex items-center justify-center">
+              <span className="text-white text-xs font-bold">T</span>
+            </div>
+            <span className="text-sm text-indigo-700">USDT</span>
+          </div>
+          <div className="flex items-center space-x-1">
+            <div className="w-4 h-4 bg-yellow-500 rounded-full flex items-center justify-center">
+              <span className="text-white text-xs font-bold">P</span>
+            </div>
+            <span className="text-sm text-indigo-700">PYUSD</span>
           </div>
         </div>
       </div>
@@ -166,32 +170,6 @@ export default function PaymentMethod({ onProcessingChange, cartItems, total }: 
               paymentMethodOrder: ['card', 'crypto'],
               fields: {
                 billingDetails: 'auto'
-              },
-              // Disable automatic redirects to handle manually
-              appearance: {
-                theme: 'stripe'
-              }
-            }}
-            onReady={() => {
-              // Listen for crypto payment method changes
-              const paymentElement = elements?.getElement('payment');
-              if (paymentElement) {
-                paymentElement.on('change', (event) => {
-                  if (event.value?.type === 'crypto') {
-                    // Set a flag that crypto is selected
-                    (window as any).__cryptoPaymentSelected = true;
-                  } else {
-                    (window as any).__cryptoPaymentSelected = false;
-                  }
-                });
-              }
-            }}
-            onLoaderStart={(event) => {
-              // Intercept crypto loader to avoid iframe issues
-              if (event.elementType === 'payment' && (window as any).__cryptoPaymentSelected) {
-                event.preventDefault();
-                // Force same-window navigation for crypto
-                window.location.href = `${window.location.origin}/confirmation`;
               }
             }}
           />
