@@ -89,7 +89,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Stripe payment intent for iframe-compatible checkout (cards only)
+  // Unified payment intent supporting both card and crypto
   app.post("/api/create-payment-intent", async (req, res) => {
     try {
       const { amount, currency = "usd" } = req.body;
@@ -97,7 +97,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const paymentIntent = await stripe.paymentIntents.create({
         amount: Math.round(parseFloat(amount) * 100), // Convert to cents
         currency,
-        payment_method_types: ['card'], // Only allow card payments to prevent redirects
+        payment_method_types: ['card', 'crypto'], // Support both payment methods
         metadata: {
           integration_check: 'accept_a_payment',
         },

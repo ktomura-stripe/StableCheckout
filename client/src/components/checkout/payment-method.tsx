@@ -31,43 +31,67 @@ export default function PaymentMethod({ onProcessingChange, cartItems, total }: 
     onProcessingChange(true);
 
     try {
-      // Process payment with Stripe (handles both card and crypto automatically)
-      const { error, paymentIntent } = await stripe.confirmPayment({
+      // Check if crypto payment method is selected
+      const paymentElement = elements.getElement('payment');
+      if (!paymentElement) {
+        throw new Error('Payment element not found');
+      }
+
+      // For crypto payments, we need to handle the redirect differently
+      // First, try to confirm the payment
+      const { error } = await stripe.confirmPayment({
         elements,
         confirmParams: {
           return_url: `${window.location.origin}/confirmation`,
         },
+        redirect: "if_required",
       });
+
+      // If there's an error due to redirect restrictions, open in new window
+      if (error && error.message && error.message.includes('href')) {
+        // Open crypto payment in new window
+        const returnUrl = encodeURIComponent(`${window.location.origin}/confirmation`);
+        const cryptoUrl = `${window.location.origin}/crypto-payment?return_url=${returnUrl}&amount=${total}&session=${localStorage.getItem("cart-session-id")}`;
+        
+        toast({
+          title: "Opening Crypto Payment",
+          description: "Opening secure crypto payment window...",
+        });
+
+        window.open(cryptoUrl, '_blank', 'width=600,height=700,scrollbars=yes');
+        return;
+      }
 
       if (error) {
         throw new Error(error.message);
       }
 
-      // If payment succeeded without redirect, create order
-      if (paymentIntent && paymentIntent.status === "succeeded") {
-        const orderData = {
-          total: total.toFixed(2),
-          subtotal: (total / 1.0825).toFixed(2), // Remove tax to get subtotal
-          tax: (total * 0.0825).toFixed(2),
-          shipping: "0.00",
-          paymentMethod: "stripe",
-          paymentIntentId: paymentIntent.id,
-          shippingAddress: "John Smith\n123 Tech Street\nSan Francisco, CA 94105\nUnited States",
-          billingAddress: "John Smith\n123 Tech Street\nSan Francisco, CA 94105\nUnited States",
-          sessionId: localStorage.getItem("cart-session-id"),
-          items: cartItems.map(item => ({
-            productId: item.productId,
-            quantity: item.quantity,
-            price: item.product.price,
-          })),
-        };
+      // Payment succeeded without redirect - create order
+      toast({
+        title: "Payment Successful",
+        description: "Creating your order...",
+      });
 
-        const response = await apiRequest("POST", "/api/orders", orderData);
-        const order = await response.json();
+      const orderData = {
+        total: total.toFixed(2),
+        subtotal: (total / 1.0825).toFixed(2),
+        tax: (total * 0.0825).toFixed(2),
+        shipping: "0.00",
+        paymentMethod: "stripe",
+        shippingAddress: "John Smith\n123 Tech Street\nSan Francisco, CA 94105\nUnited States",
+        billingAddress: "John Smith\n123 Tech Street\nSan Francisco, CA 94105\nUnited States",
+        sessionId: localStorage.getItem("cart-session-id"),
+        items: cartItems.map(item => ({
+          productId: item.productId,
+          quantity: item.quantity,
+          price: item.product.price,
+        })),
+      };
 
-        // Redirect to confirmation page
-        setLocation(`/confirmation/${order.id}`);
-      }
+      const response = await apiRequest("POST", "/api/orders", orderData);
+      const order = await response.json();
+
+      setLocation(`/confirmation/${order.id}`);
       
     } catch (error: any) {
       toast({
@@ -85,19 +109,40 @@ export default function PaymentMethod({ onProcessingChange, cartItems, total }: 
       <h2 className="text-xl font-semibold text-gray-900 mb-4">2. Payment method</h2>
       
       {/* Payment Methods Available */}
-      <div className="mb-6 p-4 bg-gradient-to-r from-green-50 to-blue-50 border border-green-200 rounded-lg">
+      <div className="mb-6 p-4 bg-gradient-to-r from-blue-50 to-indigo-50 border border-blue-200 rounded-lg">
         <div className="flex items-center mb-2">
-          <CreditCard className="text-green-600 mr-2 h-5 w-5" />
-          <span className="font-medium text-green-900">Secure Card Payments</span>
-          <Badge className="ml-2 bg-blue-100 text-blue-800 hover:bg-blue-100">
-            SSL Secured
+          <Wallet className="text-indigo-600 mr-2 h-5 w-5" />
+          <span className="font-medium text-indigo-900">Multiple Payment Options</span>
+          <Badge className="ml-2 bg-green-100 text-green-800 hover:bg-green-100">
+            Secure
           </Badge>
         </div>
-        <p className="text-sm text-green-800">
-          Fast and secure payments with your credit or debit card. All major cards accepted.
+        <p className="text-sm text-indigo-800">
+          Pay with your credit card or stablecoin wallet (USDC, USDT, PYUSD). Choose your preferred method below.
         </p>
-        <div className="text-xs text-green-600 mt-2">
-          ℹ️ Want to pay with crypto? Try our <a href="/crypto-checkout" className="text-blue-600 hover:text-blue-800 underline">dedicated crypto checkout</a> with USDC, USDT, and PYUSD support.
+        <div className="flex items-center space-x-4 mt-2">
+          <div className="flex items-center space-x-1">
+            <CreditCard className="h-4 w-4 text-indigo-600" />
+            <span className="text-sm text-indigo-700">Credit Cards</span>
+          </div>
+          <div className="flex items-center space-x-1">
+            <div className="w-4 h-4 bg-blue-500 rounded-full flex items-center justify-center">
+              <span className="text-white text-xs font-bold">U</span>
+            </div>
+            <span className="text-sm text-indigo-700">USDC</span>
+          </div>
+          <div className="flex items-center space-x-1">
+            <div className="w-4 h-4 bg-green-500 rounded-full flex items-center justify-center">
+              <span className="text-white text-xs font-bold">T</span>
+            </div>
+            <span className="text-sm text-indigo-700">USDT</span>
+          </div>
+          <div className="flex items-center space-x-1">
+            <div className="w-4 h-4 bg-yellow-500 rounded-full flex items-center justify-center">
+              <span className="text-white text-xs font-bold">P</span>
+            </div>
+            <span className="text-sm text-indigo-700">PYUSD</span>
+          </div>
         </div>
       </div>
       
@@ -106,8 +151,8 @@ export default function PaymentMethod({ onProcessingChange, cartItems, total }: 
         <div className="space-y-4">
           <PaymentElement 
             options={{
-              layout: "tabs",
-              paymentMethodOrder: ['card'],
+              layout: "accordion",
+              paymentMethodOrder: ['card', 'crypto'],
               fields: {
                 billingDetails: 'auto'
               }

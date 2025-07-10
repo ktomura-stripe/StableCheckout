@@ -19,9 +19,9 @@ export default function OrderSummary({ cartItems, subtotal, tax, total, isProces
   const stripe = useStripe();
   const elements = useElements();
 
-  // Hide crypto equivalent info since we're using card payments only
+  // Show crypto equivalent info since crypto payments are available
   React.useEffect(() => {
-    setShowCryptoEquivalent(false);
+    setShowCryptoEquivalent(true);
   }, []);
 
   const handlePlaceOrder = () => {
