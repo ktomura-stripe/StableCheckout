@@ -145,7 +145,7 @@ export default function PaymentMethodCrypto({ onProcessingChange, cartItems, tot
           <PaymentElement 
             options={{
               layout: "accordion",
-              paymentMethodOrder: ['crypto', 'card', 'amazon_pay'],
+              paymentMethodOrder: ['crypto', 'card'],
             }}
           />
         </div>

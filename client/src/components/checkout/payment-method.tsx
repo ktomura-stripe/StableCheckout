@@ -144,7 +144,7 @@ export default function PaymentMethod({ onProcessingChange, cartItems, total }: 
           </Badge>
         </div>
         <p className="text-sm text-indigo-800">
-          Pay with your credit card, Amazon Pay, or stablecoin wallet (USDC). Select your preferred payment method below.
+          Pay with your credit card or stablecoin wallet (USDC). Amazon Pay requires activation in Stripe Dashboard first.
         </p>
         <div className="flex items-center space-x-4 mt-2">
           <div className="flex items-center space-x-1">
@@ -152,10 +152,10 @@ export default function PaymentMethod({ onProcessingChange, cartItems, total }: 
             <span className="text-sm text-indigo-700">Credit Cards</span>
           </div>
           <div className="flex items-center space-x-1">
-            <div className="w-4 h-4 bg-amazon-orange rounded flex items-center justify-center">
+            <div className="w-4 h-4 bg-gray-400 rounded flex items-center justify-center">
               <span className="text-white text-xs font-bold">A</span>
             </div>
-            <span className="text-sm text-indigo-700">Amazon Pay</span>
+            <span className="text-sm text-gray-600">Amazon Pay (Setup Required)</span>
           </div>
           <div className="flex items-center space-x-1">
             <div className="w-4 h-4 bg-blue-500 rounded-full flex items-center justify-center">
@@ -172,7 +172,7 @@ export default function PaymentMethod({ onProcessingChange, cartItems, total }: 
           <PaymentElement 
             options={{
               layout: "accordion",
-              paymentMethodOrder: ['card', 'amazon_pay', 'crypto'],
+              paymentMethodOrder: ['card', 'crypto'],
               fields: {
                 billingDetails: 'auto'
               }

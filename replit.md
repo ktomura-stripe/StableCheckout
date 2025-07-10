@@ -8,7 +8,7 @@ This is a full-stack e-commerce application built with React (frontend) and Expr
 
 - ✓ Built complete Amazon-style checkout demo with Stripe Payment Element integration
 - ✓ **Unified single checkout experience** with both card and crypto payment options
-- ✓ **Integrated real Stripe crypto payments** supporting USDC, USDT, and PYUSD stablecoins
+- ✓ **Integrated real Stripe crypto payments** supporting USDC only (removed USDT, PYUSD)
 - ✓ Enabled multi-network crypto support (Ethereum, Solana, Polygon) through Stripe
 - ✓ Resolved iframe navigation restrictions for crypto payments with proper redirect handling
 - ✓ Removed duplicate checkout flows - single unified checkout for all payment methods
@@ -18,6 +18,8 @@ This is a full-stack e-commerce application built with React (frontend) and Expr
 - ✓ Fixed TypeScript compatibility issues and React import errors
 - ✓ Configured Stripe API with latest version (2025-06-30.basil)
 - ✓ Updated payment flow to use Stripe's native crypto.link.com redirect for wallet connection
+- ✓ **Enhanced payment method display** to show actual payment method (card brand, USDC, Amazon Pay)
+- ✓ **Amazon Pay UI prepared** but requires Stripe Dashboard activation (Settings → Payments → Payment Methods → Wallets)
 
 ## User Preferences
 
