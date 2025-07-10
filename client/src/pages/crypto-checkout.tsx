@@ -99,9 +99,9 @@ export default function CryptoCheckout() {
               </div>
             </div>
             <Link href="/checkout">
-              <button className="flex items-center text-amazon-blue hover:text-amazon-blue/80">
+              <button className="flex items-center text-amazon-blue hover:text-amazon-blue/80 text-sm">
                 <ArrowLeft className="h-4 w-4 mr-1" />
-                Back to Standard Checkout
+                Back to Card Checkout
               </button>
             </Link>
           </div>

@@ -45,34 +45,19 @@ export default function PaymentMethod({ onProcessingChange, cartItems, total }: 
         },
       });
 
-      // If crypto payment is selected, we need special handling
+      // If crypto payment is selected, redirect to dedicated crypto flow
       if (paymentMethod.paymentMethod?.type === 'crypto') {
         toast({
           title: "Redirecting to Crypto Payment",
-          description: "Opening secure crypto payment in new window...",
+          description: "Taking you to secure crypto checkout...",
         });
 
-        // For crypto payments, we need to open in a new window due to iframe restrictions
-        const cryptoPaymentUrl = `/crypto-checkout?session=${localStorage.getItem("cart-session-id")}&amount=${total}`;
+        // Store current session and cart data for crypto flow
+        const sessionId = localStorage.getItem("cart-session-id");
         
-        // Open crypto payment in new window
-        const cryptoWindow = window.open(
-          cryptoPaymentUrl, 
-          '_blank', 
-          'width=600,height=800,scrollbars=yes,resizable=yes'
-        );
-
-        // Optionally monitor when the window closes
-        const checkClosed = setInterval(() => {
-          if (cryptoWindow?.closed) {
-            clearInterval(checkClosed);
-            toast({
-              title: "Crypto Payment Window Closed",
-              description: "Please check if your payment was completed.",
-            });
-          }
-        }, 1000);
-
+        // Redirect to crypto checkout with current cart state
+        const cryptoUrl = `/crypto-checkout?session=${sessionId}&amount=${total}&return_url=${encodeURIComponent(window.location.origin + '/confirmation')}`;
+        window.location.href = cryptoUrl;
         return;
       }
 
@@ -141,7 +126,7 @@ export default function PaymentMethod({ onProcessingChange, cartItems, total }: 
           </Badge>
         </div>
         <p className="text-sm text-indigo-800">
-          Pay with your credit card or stablecoin wallet (USDC, USDT, PYUSD). Choose your preferred method below.
+          Pay with your credit card or stablecoin wallet (USDC, USDT, PYUSD). Crypto payments will redirect to a secure dedicated checkout.
         </p>
         <div className="flex items-center space-x-4 mt-2">
           <div className="flex items-center space-x-1">
