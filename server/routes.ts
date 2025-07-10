@@ -89,7 +89,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Stripe payment
+  // Stripe payment intent with crypto support
   app.post("/api/create-payment-intent", async (req, res) => {
     try {
       const { amount, currency = "usd" } = req.body;
@@ -97,6 +97,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const paymentIntent = await stripe.paymentIntents.create({
         amount: Math.round(parseFloat(amount) * 100), // Convert to cents
         currency,
+        payment_method_types: ['card', 'crypto'], // Enable both card and crypto payments
         metadata: {
           integration_check: 'accept_a_payment',
         },

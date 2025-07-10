@@ -19,23 +19,10 @@ export default function OrderSummary({ cartItems, subtotal, tax, total, isProces
   const stripe = useStripe();
   const elements = useElements();
 
-  // Listen for payment method selection to show/hide crypto equivalent
+  // Show crypto equivalent info since crypto is now natively supported by Stripe
   React.useEffect(() => {
-    const radioButtons = document.querySelectorAll('input[name="payment-method"]');
-    const handleRadioChange = (e: Event) => {
-      const target = e.target as HTMLInputElement;
-      setShowCryptoEquivalent(target.value === "stablecoin");
-    };
-
-    radioButtons.forEach(radio => {
-      radio.addEventListener('change', handleRadioChange);
-    });
-
-    return () => {
-      radioButtons.forEach(radio => {
-        radio.removeEventListener('change', handleRadioChange);
-      });
-    };
+    // Always show crypto equivalent since crypto payments are available
+    setShowCryptoEquivalent(true);
   }, []);
 
   const handlePlaceOrder = () => {
@@ -92,14 +79,14 @@ export default function OrderSummary({ cartItems, subtotal, tax, total, isProces
         </div>
       </div>
 
-      {/* Stablecoin Equivalent */}
+      {/* Crypto Payment Information */}
       {showCryptoEquivalent && (
         <div className="mt-4 p-3 bg-blue-50 border border-blue-200 rounded-md">
-          <div className="flex items-center justify-between text-sm">
-            <span className="text-blue-800 font-medium">Stablecoin Amount:</span>
+          <div className="flex items-center justify-between text-sm mb-1">
+            <span className="text-blue-800 font-medium">Crypto Payment Amount:</span>
             <span className="text-blue-900 font-semibold">{total.toFixed(2)} USDC</span>
           </div>
-          <p className="text-xs text-blue-600 mt-1">Rate: 1 USDC = $1.00 USD</p>
+          <p className="text-xs text-blue-600">1 USDC = $1.00 USD • Ethereum, Solana, Polygon supported</p>
         </div>
       )}
 

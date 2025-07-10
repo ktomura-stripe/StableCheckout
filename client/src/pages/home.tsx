@@ -34,7 +34,27 @@ export default function Home() {
       <div className="bg-gradient-to-r from-amazon-blue to-amazon-light-blue rounded-lg p-8 mb-8 text-white">
         <h1 className="text-4xl font-bold mb-4">Welcome to our Store</h1>
         <p className="text-xl opacity-90">Discover amazing products with seamless checkout experience</p>
-        <p className="text-lg mt-2 opacity-80">Now supporting stablecoin payments with 0% fees!</p>
+        <div className="flex items-center mt-4 space-x-6">
+          <div className="flex items-center space-x-2">
+            <div className="w-8 h-8 bg-blue-500 rounded-full flex items-center justify-center">
+              <span className="text-white text-sm font-bold">U</span>
+            </div>
+            <span className="text-lg opacity-90">USDC</span>
+          </div>
+          <div className="flex items-center space-x-2">
+            <div className="w-8 h-8 bg-green-500 rounded-full flex items-center justify-center">
+              <span className="text-white text-sm font-bold">T</span>
+            </div>
+            <span className="text-lg opacity-90">USDT</span>
+          </div>
+          <div className="flex items-center space-x-2">
+            <div className="w-8 h-8 bg-yellow-500 rounded-full flex items-center justify-center">
+              <span className="text-white text-sm font-bold">P</span>
+            </div>
+            <span className="text-lg opacity-90">PYUSD</span>
+          </div>
+          <span className="text-lg opacity-80">• Powered by Stripe</span>
+        </div>
       </div>
 
       {/* Featured Products */}

@@ -7,12 +7,15 @@ This is a full-stack e-commerce application built with React (frontend) and Expr
 ## Recent Changes (January 2025)
 
 - ✓ Built complete Amazon-style checkout demo with Stripe Payment Element integration
-- ✓ Implemented stablecoin wallet payment option with 0% fees messaging
+- ✓ **Integrated real Stripe crypto payments** supporting USDC, USDT, and PYUSD stablecoins
+- ✓ Enabled multi-network crypto support (Ethereum, Solana, Polygon) through Stripe
+- ✓ Replaced custom stablecoin UI with native Stripe Payment Element crypto integration
 - ✓ Added sample electronics product catalog with featured products
 - ✓ Created persistent shopping cart functionality using session IDs for guest users
 - ✓ Designed Amazon-themed UI with authentic styling and colors
 - ✓ Fixed TypeScript compatibility issues and React import errors
 - ✓ Configured Stripe API with latest version (2025-06-30.basil)
+- ✓ Updated payment flow to use Stripe's native crypto.link.com redirect for wallet connection
 
 ## User Preferences
 
