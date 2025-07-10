@@ -40,6 +40,9 @@ export default function PaymentMethod({ onProcessingChange, cartItems, total }: 
       // Check if user selected crypto payment method
       const paymentMethod = await stripe.createPaymentMethod({
         elements,
+        params: {
+          type: 'card', // This will be overridden by the selected payment method
+        },
       });
 
       // If crypto payment is selected, we need special handling

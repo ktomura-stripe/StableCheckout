@@ -152,7 +152,13 @@ export default function CryptoCheckout() {
           <div className="lg:col-span-2 space-y-6">
             <ShippingAddress />
             
-            <Elements stripe={stripePromise} options={{ clientSecret }}>
+            <Elements 
+              stripe={stripePromise} 
+              options={{ 
+                clientSecret,
+                paymentMethodCreation: 'manual'
+              }}
+            >
               <PaymentMethodCrypto 
                 onProcessingChange={setIsProcessing}
                 cartItems={cartItems}
@@ -163,7 +169,13 @@ export default function CryptoCheckout() {
 
           {/* Sidebar */}
           <div className="lg:col-span-1">
-            <Elements stripe={stripePromise} options={{ clientSecret }}>
+            <Elements 
+              stripe={stripePromise} 
+              options={{ 
+                clientSecret,
+                paymentMethodCreation: 'manual'
+              }}
+            >
               <OrderSummary 
                 cartItems={cartItems}
                 subtotal={subtotal}
